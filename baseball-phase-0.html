@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 0 · Fix the Substrate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-card: #141414;
+    --bg-elevated: #1c1c1c;
+    --bg-deepest: #060606;
+    --ink: #f4f1ea;
+    --ink-dim: #8a857a;
+    --ink-faint: #4a463e;
+    --line: #2a2722;
+    --line-bright: #3a3631;
+    --accent: #d4a574;
+    --red: #c44536;
+    --green: #6b8e4e;
+    --blue: #5c7a9c;
+    --gold: #c89b3c;
+    --p0: #c44536;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Fraunces', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(212,165,116,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(196,69,54,0.03) 0%, transparent 40%);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 28px 100px;
+  }
+
+  /* ====== NAV ====== */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+
+  .nav-back {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-back:hover { color: var(--accent); }
+
+  .nav-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--p0);
+    border: 1px solid var(--p0);
+    padding: 4px 10px;
+    border-radius: 2px;
+    background: rgba(196,69,54,0.06);
+  }
+
+  /* ====== MASTHEAD ====== */
+  .masthead {
+    margin-bottom: 50px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    color: var(--p0);
+  }
+
+  .subtitle {
+    font-size: 17px;
+    color: var(--ink-dim);
+    max-width: 720px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ====== TABS ====== */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    color: var(--ink-dim);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    padding: 16px 22px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--ink); }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ====== SECTION HEADERS ====== */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::before {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 0.03em;
+    margin-bottom: 12px;
+    line-height: 1;
+  }
+
+  h2 em {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  /* ====== TONIGHT CARD (overview tab) ====== */
+  .tonight {
+    background: linear-gradient(135deg, rgba(92,122,156,0.08), rgba(212,165,116,0.04));
+    border: 1px solid var(--blue);
+    border-radius: 4px;
+    padding: 30px 32px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .tonight::before {
+    content: "STARTING TONIGHT";
+    position: absolute;
+    top: -1px;
+    left: 26px;
+    transform: translateY(-50%);
+    background: var(--bg);
+    color: var(--blue);
+    padding: 4px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    border: 1px solid var(--blue);
+  }
+
+  .tonight h3 { color: var(--blue); margin-bottom: 8px; }
+  .tonight-sub { font-style: italic; color: var(--ink-dim); margin-bottom: 18px; font-size: 14px; }
+  .tonight ol { padding-left: 22px; }
+  .tonight li {
+    padding: 8px 0;
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .tonight li strong { color: var(--blue); font-weight: 600; }
+
+  /* ====== OVERVIEW CARDS ====== */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 22px;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .stat-context {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* ====== WEEK TIMELINE ====== */
+  .week-strip {
+    background: var(--bg-card);
+    border-radius: 3px;
+    padding: 24px;
+    margin-bottom: 30px;
+    border: 1px solid var(--line);
+  }
+
+  .week-strip-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .week-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .week-day {
+    padding: 12px 8px;
+    background: var(--bg-elevated);
+    border-radius: 2px;
+    text-align: center;
+    border-top: 3px solid var(--line);
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .week-day.high { border-top-color: var(--red); }
+  .week-day.low { border-top-color: var(--blue); }
+  .week-day.off { border-top-color: var(--ink-faint); opacity: 0.7; }
+
+  .day-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+
+  .day-cns-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+
+  .day-cns-tag.h { color: var(--red); }
+  .day-cns-tag.l { color: var(--blue); }
+
+  .day-mini {
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--ink);
+    margin-top: 4px;
+    text-align: left;
+    font-family: 'Fraunces', serif;
+  }
+
+  .day-mini small { display: block; color: var(--ink-dim); font-size: 9px; padding-top: 1px; }
+
+  /* ====== SESSION DEEP DIVES ====== */
+  .session-deep {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 3px;
+    padding: 28px 32px;
+    margin-bottom: 18px;
+  }
+
+  .session-deep h3 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  .session-icon {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .session-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .protocol-block {
+    margin-bottom: 22px;
+  }
+
+  .protocol-block:last-child { margin-bottom: 0; }
+
+  .protocol-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .exercise-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .exercise-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(42,39,34,0.5);
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .exercise-list li:last-child { border-bottom: none; }
+
+  .exercise-list .ex-num {
+    color: var(--ink-faint);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  .exercise-list .ex-detail {
+    color: var(--ink);
+  }
+
+  .exercise-list .ex-detail strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .exercise-list .ex-detail small {
+    display: block;
+    color: var(--ink-dim);
+    font-size: 12.5px;
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  .exercise-list .ex-prescribe {
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-align: right;
+  }
+
+  .callout {
+    background: rgba(196,69,54,0.06);
+    border-left: 3px solid var(--red);
+    padding: 14px 18px;
+    margin: 16px 0 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .callout strong { color: var(--red); font-style: normal; font-weight: 600; }
+
+  .callout.amber {
+    background: rgba(200,155,60,0.06);
+    border-left-color: var(--gold);
+  }
+  .callout.amber strong { color: var(--gold); }
+
+  .callout.green {
+    background: rgba(107,142,78,0.08);
+    border-left-color: var(--green);
+  }
+  .callout.green strong { color: var(--green); }
+
+  /* ====== GATE ====== */
+  .gate {
+    background: linear-gradient(135deg, rgba(196,69,54,0.08), rgba(212,165,116,0.04));
+    border: 1px dashed var(--accent);
+    border-radius: 3px;
+    padding: 24px 28px;
+    margin: 28px 0;
+  }
+
+  .gate-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .gate-label::before { content: "▲"; color: var(--red); }
+
+  .gate-checks {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px 24px;
+  }
+
+  .gate-checks li {
+    font-size: 13.5px;
+    line-height: 1.55;
+    padding-left: 24px;
+    position: relative;
+    color: var(--ink);
+  }
+
+  .gate-checks li::before {
+    content: "□";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  /* ====== TRACKER ====== */
+  .tracker-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    flex-wrap: wrap;
+  }
+
+  .tracker-controls-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .tracker-info {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .tracker-info strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .btn {
+    background: none;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 8px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+  }
+
+  .btn:hover { background: var(--accent); color: var(--bg); }
+
+  .btn.danger { color: var(--red); border-color: var(--red); }
+  .btn.danger:hover { background: var(--red); color: var(--bg); }
+
+  .tracker-day {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .tracker-day-head {
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 18px;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  .tracker-day.open .tracker-day-head { border-bottom-color: var(--line); }
+  .tracker-day-head:hover { background: rgba(20,20,20,0.5); }
+
+  .tracker-day-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--ink-faint);
+    min-width: 50px;
+  }
+
+  .tracker-day.complete .tracker-day-num { color: var(--green); }
+  .tracker-day.today .tracker-day-num { color: var(--accent); }
+
+  .tracker-day-info { display: flex; flex-direction: column; gap: 4px; }
+
+  .tracker-day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+
+  .tracker-day-subtitle {
+    font-size: 13px;
+    color: var(--ink-dim);
+    font-style: italic;
+  }
+
+  .tracker-day-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+
+  .tracker-day.complete .tracker-day-status { color: var(--green); }
+  .tracker-day.today .tracker-day-status { color: var(--accent); }
+
+  .tracker-day-toggle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--ink-dim);
+    width: 24px;
+    text-align: center;
+    transition: transform 0.2s ease;
+  }
+
+  .tracker-day.open .tracker-day-toggle { transform: rotate(45deg); color: var(--accent); }
+
+  .tracker-day-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .tracker-day.open .tracker-day-body { max-height: 2500px; }
+
+  .tracker-day-inner { padding: 24px; }
+
+  /* checkbox sessions */
+  .session-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 14px;
+    background: var(--bg-elevated);
+    border-radius: 2px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .session-checkbox:hover { background: rgba(28,28,28,0.8); }
+
+  .session-checkbox input[type="checkbox"] {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    margin-top: 2px;
+    background: var(--bg-deepest);
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+
+  .session-checkbox input[type="checkbox"]:hover { border-color: var(--accent); }
+
+  .session-checkbox input[type="checkbox"]:checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .session-checkbox input[type="checkbox"]:checked::after {
+    content: "✓";
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -52%);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .session-checkbox label {
+    flex: 1;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .session-checkbox label small {
+    display: block;
+    color: var(--ink-dim);
+    font-size: 12px;
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  /* day log fields */
+  .day-log-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .log-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .log-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .log-input {
+    background: var(--bg-deepest);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 10px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    border-radius: 2px;
+    transition: border-color 0.2s ease;
+  }
+
+  .log-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .log-textarea {
+    background: var(--bg-deepest);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 12px 14px;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    line-height: 1.55;
+    border-radius: 2px;
+    resize: vertical;
+    min-height: 70px;
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+
+  .log-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* soreness radio */
+  .soreness-row {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .soreness-options {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .soreness-pill {
+    cursor: pointer;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
+    background: var(--bg-deepest);
+    transition: all 0.2s ease;
+  }
+
+  .soreness-pill input {
+    appearance: none;
+    position: absolute;
+    opacity: 0;
+  }
+
+  .soreness-pill:hover { color: var(--ink); border-color: var(--ink-faint); }
+
+  .soreness-pill.selected {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(212,165,116,0.1);
+  }
+
+  /* weight tracker */
+  .weight-section {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+
+  .weight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .weight-cell {
+    background: var(--bg-elevated);
+    padding: 14px;
+    border-radius: 2px;
+    border-top: 2px solid var(--line);
+  }
+
+  .weight-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .weight-input-mini {
+    background: var(--bg-deepest);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    padding: 6px 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    border-radius: 2px;
+    width: 100%;
+    letter-spacing: 0.04em;
+  }
+
+  .weight-input-mini:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* ====== PROGRESS BAR ====== */
+  .progress-bar {
+    height: 6px;
+    background: var(--bg-elevated);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border-radius: 3px;
+  }
+
+  /* ====== FOOTER ====== */
+  .footer {
+    margin-top: 70px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+    line-height: 1.8;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+
+  /* ====== MOBILE ====== */
+  @media (max-width: 768px) {
+    .container { padding: 24px 16px 70px; }
+    h1 { font-size: 44px; }
+    h2 { font-size: 28px; }
+    .tracker-day-head {
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+    }
+    .tracker-day-status { display: none; }
+    .week-days {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .day-log-grid {
+      grid-template-columns: 1fr;
+    }
+    .session-deep { padding: 22px 20px; }
+    .tracker-controls { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ============ NAV ============ -->
+  <nav class="nav">
+    <a href="/baseball" class="nav-back">← Back to overview</a>
+    <span class="nav-tag">PHASE 0 · ACTIVE</span>
+  </nav>
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="masthead">
+    <div class="eyebrow">Phase 0 · Week 1–3 · Healthy</div>
+    <h1>Fix the <em>substrate.</em></h1>
+    <p class="subtitle">Three weeks. Six sessions per week. Low fatigue by design. Joints, tissue, and nervous system earn the right to load. The arm passes pass/fail. Then we go to Phase 1.</p>
+  </header>
+
+  <!-- ============ TABS ============ -->
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="sessions">Sessions</button>
+    <button class="tab" data-tab="tracker">Tracker</button>
+    <button class="tab" data-tab="weight">Weight Log</button>
+  </div>
+
+  <!-- ====== OVERVIEW TAB ====== -->
+  <section class="tab-content active" id="tab-overview">
+
+    <div class="tonight">
+      <h3>Tonight · 9:30pm · 15 minutes</h3>
+      <div class="tonight-sub">Don't train hard. Do this and go to bed. Real training starts tomorrow 7am.</div>
+      <ol>
+        <li><strong>Weigh in + photos.</strong> Side + front. Baseline. Save the date in the weight log tab.</li>
+        <li><strong>10 min PRI/DGR breath work.</strong> 90/90 hamstring breathing × 4 sets of 5 breaths. Posterior expansion supine × 5 breaths. Ribcage stack on all fours × 5 breaths.</li>
+        <li><strong>5 min wrist/forearm tolerance.</strong> Wrist circles × 10 each direction. Pronation/supination with empty hand × 15. Finger extension band × 20. Nerve glides (median + ulnar) × 10 each side.</li>
+        <li><strong>Bed.</strong> Asleep by 11pm. Up at 6:30am for proper Day 1.</li>
+      </ol>
+    </div>
+
+    <div class="overview-grid">
+      <div class="stat-card">
+        <div class="stat-label">Duration</div>
+        <div class="stat-value">3 weeks</div>
+        <div class="stat-context">21 days · 18 training sessions · 3 active recovery</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Throwing</div>
+        <div class="stat-value">Brigham P1</div>
+        <div class="stat-context">15 steps · 2 sets of 25 throws on a line · 5 min rest between sets</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gating Quality</div>
+        <div class="stat-value">Lumbar</div>
+        <div class="stat-context">Loaded extension tolerance is what unlocks Phase 1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Body comp goal</div>
+        <div class="stat-value">Hold</div>
+        <div class="stat-context">Don't drop calories. Activity does the work. 89kg target is Phase 1.</div>
+      </div>
+    </div>
+
+    <div class="section-label">The Three Weeks</div>
+
+    <div class="week-strip">
+      <div class="week-strip-title">Week 1 · Introduce the stimulus</div>
+      <div class="week-days">
+        <div class="week-day high"><div class="day-label">TUE</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw A<small>Lift A</small></div></div>
+        <div class="week-day low"><div class="day-label">WED</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Bike Z2<small>Tissue prep</small></div></div>
+        <div class="week-day off"><div class="day-label">THU</div><div class="day-cns-tag">OFF</div><div class="day-mini">Walk + breath</div></div>
+        <div class="week-day high"><div class="day-label">FRI</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw B<small>Lift B</small></div></div>
+        <div class="week-day low"><div class="day-label">SAT</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Bike Z2<small>Tissue prep</small></div></div>
+        <div class="week-day off"><div class="day-label">SUN</div><div class="day-cns-tag">OFF</div><div class="day-mini">Walk + breath</div></div>
+        <div class="week-day high"><div class="day-label">MON</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw C<small>Lift A</small></div></div>
+      </div>
+    </div>
+
+    <div class="week-strip">
+      <div class="week-strip-title">Week 2 · Increase frequency, add threshold</div>
+      <div class="week-days">
+        <div class="week-day low"><div class="day-label">TUE</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Bike threshold<small>4×3min hard</small></div></div>
+        <div class="week-day high"><div class="day-label">WED</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw A<small>Lift B</small></div></div>
+        <div class="week-day low"><div class="day-label">THU</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Bike Z2<small>DGR · 20min</small></div></div>
+        <div class="week-day high"><div class="day-label">FRI</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw B<small>Lift A</small></div></div>
+        <div class="week-day low"><div class="day-label">SAT</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Bike Z2<small>Tissue prep</small></div></div>
+        <div class="week-day off"><div class="day-label">SUN</div><div class="day-cns-tag">OFF</div><div class="day-mini">Walk + breath</div></div>
+        <div class="week-day high"><div class="day-label">MON</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw test<small>Lift B · GATE</small></div></div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-label">Mid-Phase Gate · end of week 2</div>
+      <ul class="gate-checks">
+        <li>Brigham Phase 1 pain-free across all 25 throws</li>
+        <li>75%+ accuracy to centre chest target</li>
+        <li>No flexor flare for 7 consecutive days</li>
+        <li>If both clear: progress to extension load test week 3</li>
+        <li>If not: extend Phase 0 a week, book physio</li>
+      </ul>
+    </div>
+
+    <div class="week-strip">
+      <div class="week-strip-title">Week 3 · Consolidate, prepare for 45ft</div>
+      <div class="week-days">
+        <div class="week-day low"><div class="day-label">TUE</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Bike threshold<small>5×3min hard</small></div></div>
+        <div class="week-day high"><div class="day-label">WED</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw A<small>Lift A</small></div></div>
+        <div class="week-day low"><div class="day-label">THU</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Bike Z2<small>DGR</small></div></div>
+        <div class="week-day high"><div class="day-label">FRI</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Throw B<small>Lift B</small></div></div>
+        <div class="week-day low"><div class="day-label">SAT</div><div class="day-cns-tag l">LOW</div><div class="day-mini">Threshold<small>4×4min</small></div></div>
+        <div class="week-day off"><div class="day-label">SUN</div><div class="day-cns-tag">OFF</div><div class="day-mini">Walk + breath</div></div>
+        <div class="week-day high"><div class="day-label">MON</div><div class="day-cns-tag h">HIGH</div><div class="day-mini">Final test<small>Phase 0 GATE</small></div></div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-label">Phase 0 → Phase 1 Gate · end of week 3</div>
+      <ul class="gate-checks">
+        <li>Brigham Phase 1 fully pain-free, mechanics clean on film</li>
+        <li>Bike Z2 30+ min at RPE 5/10 comfortable</li>
+        <li>Threshold 5×3 min comfortable, RPE 7–8</li>
+        <li>Prone press-up to full extension + 10s hold pain-free</li>
+        <li>Forearm tolerates daily work, no next-day stiffness</li>
+        <li>Bodyweight stable or trending down · LBM preserved</li>
+        <li>Sleep averaging 7.5h+ across the week</li>
+        <li>Recovery markers solid (mood, energy, soreness clearing)</li>
+      </ul>
+    </div>
+
+  </section>
+
+  <!-- ====== SESSIONS TAB ====== -->
+  <section class="tab-content" id="tab-sessions">
+
+    <div class="section-label">Six Session Types</div>
+
+    <!-- THROWING SESSIONS -->
+    <div class="session-deep">
+      <h3><span class="session-icon">⚾</span> Throwing Session · Brigham Phase 1</h3>
+      <div class="session-meta">75 MIN · HIGH CNS · FGC FIELD OR NEARBY PARK · 3×/WEEK</div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Block 1 · Heat (10 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Hot shower or walk</strong><small>Get core temp up. The Brigham doc is explicit: heat increases circulation and activates natural joint lubricants.</small></span><span class="ex-prescribe">10 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Easy bike or row</strong><small>If no shower available. Just enough to break a light sweat. RPE 3–4.</small></span><span class="ex-prescribe">5–8 min</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Block 2 · Dynamic mobility (10 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Arm circles</strong><small>Both directions. Start small, finish big. Get rotator cuff awake.</small></span><span class="ex-prescribe">2 × 20 each</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Shoulder CARs (controlled articular rotations)</strong><small>Full active range. Slow. Both sides.</small></span><span class="ex-prescribe">2 × 5/side</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>T-spine rotations</strong><small>On all fours, hand behind head, rotate thoracic spine. Breathe out on rotation.</small></span><span class="ex-prescribe">2 × 8/side</span></li>
+          <li><span class="ex-num">4</span><span class="ex-detail"><strong>Hip openers (90/90 switches)</strong><small>Seated, switch hip positions. Don't force range.</small></span><span class="ex-prescribe">2 × 8/side</span></li>
+          <li><span class="ex-num">5</span><span class="ex-detail"><strong>World's greatest stretch</strong><small>Lunge + thoracic rotation + reach overhead. Full body opener.</small></span><span class="ex-prescribe">2 × 5/side</span></li>
+          <li><span class="ex-num">6</span><span class="ex-detail"><strong>Wrist + forearm prep</strong><small>Wrist circles 10 each way, light pronation/supination 15/side.</small></span><span class="ex-prescribe">3 min</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Block 3 · Throwers Ten (8 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Diagonal pattern flexion D2</strong><small>Light DB or band. From hip-pocket → above opposite shoulder. Smooth and controlled.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Diagonal pattern extension D2</strong><small>Reverse of above. Above shoulder → down to hip pocket.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>External rotation at 0° abduction</strong><small>Elbow tucked to side. Band or light DB. Slow eccentric.</small></span><span class="ex-prescribe">2 × 12/side</span></li>
+          <li><span class="ex-num">4</span><span class="ex-detail"><strong>Internal rotation at 0° abduction</strong><small>Same setup, opposite direction.</small></span><span class="ex-prescribe">2 × 12/side</span></li>
+          <li><span class="ex-num">5</span><span class="ex-detail"><strong>External rotation at 90° abduction (prone)</strong><small>Face down on bench, elbow at 90°, rotate hand toward ceiling.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">6</span><span class="ex-detail"><strong>Shoulder abduction to 90°</strong><small>Side raise to shoulder height. Thumbs up. Light weight.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">7</span><span class="ex-detail"><strong>Scaption (full can)</strong><small>Raise to shoulder height in scapular plane (30° forward of side). Thumbs up.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">8</span><span class="ex-detail"><strong>Prone horizontal abduction</strong><small>Face down, arms out to side, lift to ceiling, squeeze scaps. Thumbs up.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">9</span><span class="ex-detail"><strong>Push-up plus</strong><small>Standard push-up. At top, push further to round upper back. Trains serratus.</small></span><span class="ex-prescribe">2 × 10</span></li>
+          <li><span class="ex-num">10</span><span class="ex-detail"><strong>Forearm pronation/supination with weight</strong><small>Elbow at 90°, light DB or hammer-like grip. Slow controlled.</small></span><span class="ex-prescribe">2 × 12/side</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Block 4 · Throw work (15–20 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Easy catch warm-up</strong><small>5–10 throws at 50% intent, ramping in distance from 5m to ~12m. Light. Smooth.</small></span><span class="ex-prescribe">2–3 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Set 1: 25 throws @ 15 steps (~12m)</strong><small>Throw on a line. Sub-maximal intent (60–70%). 75%+ of throws hit centre chest target. Pause between throws — quality over speed.</small></span><span class="ex-prescribe">~5 min</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Rest 5 min</strong><small>Walk. Don't sit. Light shoulder shrugs/circles. Drink water.</small></span><span class="ex-prescribe">5 min</span></li>
+          <li><span class="ex-num">4</span><span class="ex-detail"><strong>Set 2: 25 throws @ 15 steps</strong><small>Same intent. Pay attention to fatigue — if mechanics degrade, stop early. Film at least one set.</small></span><span class="ex-prescribe">~5 min</span></li>
+          <li><span class="ex-num">5</span><span class="ex-detail"><strong>Warm-down throws</strong><small>5–8 easy throws, decreasing intent. Soft hands. Smooth.</small></span><span class="ex-prescribe">2–3 min</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Block 5 · Cool-down + ice (15 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Easy walk</strong><small>Bring HR down. Let the body settle.</small></span><span class="ex-prescribe">5 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Ice forearm + shoulder</strong><small>10–15 min. The Brigham doc: ice reduces cellular damage and the inflammatory response to microtrauma.</small></span><span class="ex-prescribe">10–15 min</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Hydrate + protein</strong><small>Within 30 min. Replenish.</small></span><span class="ex-prescribe">—</span></li>
+        </ul>
+      </div>
+
+      <div class="callout"><strong>Pass/fail rules.</strong> Pain during throwing → stop, day off, drop back one phase next day. Soreness next day that doesn't clear after warm-up → day off, drop back. Pain-free with mild next-day soreness that clears during warm-up → continue. No heroics. The arm tells you.</div>
+
+      <div class="callout amber"><strong>What good looks like.</strong> Throws feel effortless. Footwork repeats. Arm action smooth. Target hit consistently. Light fatigue, no pain. You finish thinking "I could do another set" — that's the right level. If you're gasping or grimacing, intent was too high.</div>
+    </div>
+
+    <!-- LIFT A -->
+    <div class="session-deep">
+      <h3><span class="session-icon">⚙</span> Lift A · Lower Emphasis</h3>
+      <div class="session-meta">50 MIN · FGC · LOW-FATIGUE FULL BODY · ALTERNATE WITH LIFT B</div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Warm-up (5 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Bike or row easy</strong><small>3 min, just to get warm.</small></span><span class="ex-prescribe">3 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Glute bridges</strong><small>Activate glutes before squat patterns.</small></span><span class="ex-prescribe">2 × 12</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Bodyweight squat to box</strong><small>5 controlled reps. Establish pattern.</small></span><span class="ex-prescribe">1 × 5</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Main work (35 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">A1</span><span class="ex-detail"><strong>Trap bar deadlift</strong><small>RPE 6 — conservative. Smooth bar speed. No grinding. Reset between reps if needed.</small></span><span class="ex-prescribe">3 × 8</span></li>
+          <li><span class="ex-num">A2</span><span class="ex-detail"><strong>Goblet squat</strong><small>Hold DB or KB at chest. Sit between hips. Knees track toes. Pause briefly at bottom.</small></span><span class="ex-prescribe">3 × 10</span></li>
+          <li><span class="ex-num">B1</span><span class="ex-detail"><strong>1-arm DB row (chest supported or bench)</strong><small>Control eccentric. Squeeze scap at top. Slight pause.</small></span><span class="ex-prescribe">3 × 10/side</span></li>
+          <li><span class="ex-num">B2</span><span class="ex-detail"><strong>Neutral-grip DB bench</strong><small>Palms facing each other. Shoulder-friendly. Don't flare elbows.</small></span><span class="ex-prescribe">3 × 10</span></li>
+          <li><span class="ex-num">C1</span><span class="ex-detail"><strong>Single-leg RDL (DB)</strong><small>Hinge from hip on one leg. Light DB in opposite hand. Slow. Posterior chain primer.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">C2</span><span class="ex-detail"><strong>Push-ups</strong><small>Stop 2 reps short of failure. Strict form. No sagging hips.</small></span><span class="ex-prescribe">2 × AMRAP-2</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Finisher · core (5 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Side plank</strong><small>Hold both sides. Breathe.</small></span><span class="ex-prescribe">2 × 30s/side</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Dead bug</strong><small>Lower back pressed into floor. Exhale on extension.</small></span><span class="ex-prescribe">2 × 8/side</span></li>
+        </ul>
+      </div>
+
+      <div class="callout green"><strong>RPE 6–7 across the board.</strong> You should leave the gym feeling like you could do another set on every exercise. No grinding reps. No going to failure. This is hypertrophy maintenance with a substrate-building emphasis — fatigue costs you throwing quality the next day.</div>
+
+      <div class="callout"><strong>Avoid in Phase 0.</strong> Heavy back squat, straight-bar bench at heavy load, heavy overhead pressing, Olympic lifts, kipping anything. Brewster's risk/reward filter — too much wrist/shoulder/lumbar risk for the chassis you're rebuilding.</div>
+    </div>
+
+    <!-- LIFT B -->
+    <div class="session-deep">
+      <h3><span class="session-icon">⚙</span> Lift B · Upper Emphasis</h3>
+      <div class="session-meta">50 MIN · FGC · LOW-FATIGUE FULL BODY · ALTERNATE WITH LIFT A</div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Warm-up (5 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Bike or row easy</strong><small>3 min general warmth.</small></span><span class="ex-prescribe">3 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Band pull-aparts</strong><small>Posterior shoulder prep. Light band.</small></span><span class="ex-prescribe">2 × 15</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Scap push-ups</strong><small>Top of push-up position. Just protract/retract scap.</small></span><span class="ex-prescribe">2 × 10</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Main work (35 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">A1</span><span class="ex-detail"><strong>Chin-ups or pull-ups</strong><small>If can't do bodyweight, use band assist. Full hang at bottom. Chin clears bar. Stop 2 short of failure.</small></span><span class="ex-prescribe">3 × AMRAP-2</span></li>
+          <li><span class="ex-num">A2</span><span class="ex-detail"><strong>Front-foot elevated split squat</strong><small>Front foot on 4–6in platform. Light DBs. Trains single-leg without heavy spinal load.</small></span><span class="ex-prescribe">3 × 10/side</span></li>
+          <li><span class="ex-num">B1</span><span class="ex-detail"><strong>Neutral-grip DB bench</strong><small>Same as Lift A — gentle on shoulders, builds press strength.</small></span><span class="ex-prescribe">3 × 10</span></li>
+          <li><span class="ex-num">B2</span><span class="ex-detail"><strong>Chest-supported DB row</strong><small>Incline bench, chest down, row both DBs to torso. Squeeze scaps.</small></span><span class="ex-prescribe">3 × 12</span></li>
+          <li><span class="ex-num">C1</span><span class="ex-detail"><strong>RDL with DBs</strong><small>Hip hinge. Slight knee bend. Hamstrings load. Smooth.</small></span><span class="ex-prescribe">3 × 10</span></li>
+          <li><span class="ex-num">C2</span><span class="ex-detail"><strong>Half-kneeling 1-arm landmine press</strong><small>Light load. Shoulder-friendly pressing angle (~45°). Down knee = same side as pressing arm.</small></span><span class="ex-prescribe">2 × 8/side</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Finisher · core (5 min)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Pallof press</strong><small>Cable or band. Hold steady against rotation. Anti-rotation core.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Hanging knee raises</strong><small>From pull-up bar. Strict, no swing. Squeeze abs.</small></span><span class="ex-prescribe">2 × 8</span></li>
+        </ul>
+      </div>
+
+      <div class="callout green"><strong>Same RPE rules as Lift A.</strong> 6–7. Build the chassis, don't break it. The hypertrophy block opens in Phase 1 — right now you're laying foundation.</div>
+    </div>
+
+    <!-- BIKE -->
+    <div class="session-deep">
+      <h3><span class="session-icon">♥</span> Bike · Aerobic Engine</h3>
+      <div class="session-meta">30–45 MIN · LOW CNS · FGC BIKE OR ASSAULT BIKE · 3×/WEEK WK 1, 2×/WEEK WK 2–3</div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Z2 base session (most days)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Easy warm-up</strong><small>5 min ramping resistance. Get HR up gradually.</small></span><span class="ex-prescribe">5 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Z2 steady state</strong><small>Conversational pace. Nasal breathing where possible (proxy for true Z2). HR roughly 130–145 for you — test and adjust. Should be able to hold full sentences.</small></span><span class="ex-prescribe">25–40 min</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Cool down</strong><small>3–5 min easy spin. HR drops back.</small></span><span class="ex-prescribe">3–5 min</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Threshold session (1×/wk wk 2, 2×/wk wk 3)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Warm-up</strong><small>10 min ramping. Last 2 min slightly harder to prime.</small></span><span class="ex-prescribe">10 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Intervals: 4–6 × 3 min HARD / 3 min easy</strong><small>RPE 8 on hard intervals. Should feel like "I could maintain this for ~20 min if I had to." Wk 2 = 4 intervals. Wk 3 build to 5×3, then 4×4.</small></span><span class="ex-prescribe">24–36 min</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Cool down</strong><small>10 min very easy.</small></span><span class="ex-prescribe">10 min</span></li>
+        </ul>
+      </div>
+
+      <div class="callout amber"><strong>Why bike, not run.</strong> Your joints, tissue, and aerobic system haven't been loaded for impact in months. Bike gets you fit at zero joint cost. Earn running in Phase 1 (tempo on grass, week 7+).</div>
+    </div>
+
+    <!-- LUMBAR -->
+    <div class="session-deep">
+      <h3><span class="session-icon">▽</span> Lumbar Extension Tolerance · The Gating Quality</h3>
+      <div class="session-meta">10 MIN DAILY · NEVER A REST DAY · THIS UNLOCKS PHASE 1</div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Week 1 · Breath + ZOA base</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>90/90 hamstring breathing</strong><small>On back, feet on wall/box, hips and knees at 90°. Exhale fully, feel low back press into floor, hamstrings activate, then inhale into back ribs. This is the PRI zone-of-apposition reset.</small></span><span class="ex-prescribe">4 × 5 breaths</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>All-fours belly lift</strong><small>On hands and knees. Exhale, lift belly toward spine, posteriorly tilt pelvis slightly. Hold while breathing.</small></span><span class="ex-prescribe">3 × 5 breaths</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Posterior expansion breathing supine</strong><small>On back, knees bent. Hands on lower back ribs. Inhale and try to expand the back of the ribcage. Hard to feel at first — keeps trying.</small></span><span class="ex-prescribe">5 breaths</span></li>
+          <li><span class="ex-num">4</span><span class="ex-detail"><strong>Dead bug with full exhale</strong><small>On back, opposite arm + leg extends slowly while exhaling fully. Low back stays flat. Don't rush.</small></span><span class="ex-prescribe">2 × 6/side</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Week 2 · Introduce extension</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Everything from Week 1</strong><small>The base doesn't go away. Build on it.</small></span><span class="ex-prescribe">7 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Cobra hold</strong><small>Prone, hands under shoulders, gently press chest up. Stop short of any pain. Hold pain-free range only. Breathe.</small></span><span class="ex-prescribe">3 × 10s</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>McGill curl-up</strong><small>One leg bent, hands under low back to keep neutral, lift head + shoulders slightly. Hold 3s. Anti-flexion endurance.</small></span><span class="ex-prescribe">2 × 8/side</span></li>
+          <li><span class="ex-num">4</span><span class="ex-detail"><strong>Bird dog</strong><small>Slow. Opposite arm + leg extend. Hold 3s at end range. No hip rotation.</small></span><span class="ex-prescribe">2 × 8/side</span></li>
+        </ul>
+      </div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Week 3 · Load test</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Everything from Week 1–2</strong><small>Maintain the base.</small></span><span class="ex-prescribe">7 min</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Tall plank → prone press-up → 10s hold</strong><small>The pass/fail test for Phase 0. Start tall plank, lower to full prone, press hands into ground to full extension (hips on floor or close). Hold 10s. Must be pain-free.</small></span><span class="ex-prescribe">2 × 1</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Light glute bridges</strong><small>Bodyweight only. Hold top 3s. Squeeze glutes.</small></span><span class="ex-prescribe">2 × 10</span></li>
+        </ul>
+      </div>
+
+      <div class="callout"><strong>The single most important rule.</strong> If anything provokes pain — not soreness, pain — regress to last tolerated stage and hold for a week. If pain persists or radiates anywhere down a leg, book the physio immediately and stop loading lumbar. This is the quality that gates September. We protect it.</div>
+    </div>
+
+    <!-- FOREARM -->
+    <div class="session-deep">
+      <h3><span class="session-icon">✺</span> Forearm / Wrist Flexor Tolerance</h3>
+      <div class="session-meta">10 MIN DAILY · LOW LOAD HIGH FREQUENCY · NEVER TO FATIGUE</div>
+
+      <div class="protocol-block">
+        <div class="protocol-title">Daily protocol (every day, no exceptions)</div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">1</span><span class="ex-detail"><strong>Wrist circles</strong><small>Both arms, both directions. Slow, full range. Wake the joint up.</small></span><span class="ex-prescribe">10/direction/side</span></li>
+          <li><span class="ex-num">2</span><span class="ex-detail"><strong>Pronation/supination with light DB</strong><small>2–3kg or hammer-grip light DB. Elbow at side, rotate forearm only. Controlled.</small></span><span class="ex-prescribe">2 × 15/side</span></li>
+          <li><span class="ex-num">3</span><span class="ex-detail"><strong>Light wrist flexion + extension</strong><small>Forearm on bench, hand off edge. Light DB. Smooth.</small></span><span class="ex-prescribe">2 × 15/side</span></li>
+          <li><span class="ex-num">4</span><span class="ex-detail"><strong>Finger extension band</strong><small>Rubber band looped over all fingertips. Open hand against resistance. Often forgotten — trains the antagonists of all the closing muscles you use to throw.</small></span><span class="ex-prescribe">2 × 20</span></li>
+          <li><span class="ex-num">5</span><span class="ex-detail"><strong>Median + ulnar nerve glides</strong><small>Only do if you have any tingling. Look up videos — they're specific patterns. Do gently, no symptom reproduction.</small></span><span class="ex-prescribe">10/side if needed</span></li>
+          <li><span class="ex-num">6</span><span class="ex-detail"><strong>Eccentric wrist flexion (Wk 2+ only)</strong><small>Light DB, palm up, lower slowly across 3s, lift quickly. Builds eccentric capacity for wrist on ball release.</small></span><span class="ex-prescribe">2 × 10/side</span></li>
+        </ul>
+      </div>
+
+      <div class="callout"><strong>Three triggers to stop and book physio.</strong> (1) Flexor flare or sharp pain. (2) Tingling that doesn't clear in 48h. (3) Anything radiating down the arm. The flexor is the most common pitcher's tendon problem and the one you've already had — don't push tolerance work into pain.</div>
+    </div>
+
+    <!-- TONIGHT MINI -->
+    <div class="session-deep">
+      <h3><span class="session-icon">◐</span> Tonight Protocol (9:30pm only)</h3>
+      <div class="session-meta">15 MIN · BASELINE BUILD · TONIGHT ONLY</div>
+
+      <ul class="exercise-list">
+        <li><span class="ex-num">1</span><span class="ex-detail"><strong>Weigh in</strong><small>Same scale every morning going forward. Tonight is baseline.</small></span><span class="ex-prescribe">1 min</span></li>
+        <li><span class="ex-num">2</span><span class="ex-detail"><strong>Photos</strong><small>Front + side. Decent lighting. Save them. You'll want the baseline in 8 weeks.</small></span><span class="ex-prescribe">2 min</span></li>
+        <li><span class="ex-num">3</span><span class="ex-detail"><strong>Week 1 PRI/DGR protocol (above)</strong><small>90/90 breathing × 4 sets. Belly lift × 3. Posterior expansion. Dead bug × 2.</small></span><span class="ex-prescribe">8 min</span></li>
+        <li><span class="ex-num">4</span><span class="ex-detail"><strong>Forearm tolerance protocol (above) — light version</strong><small>Wrist circles, pronation/supination empty-handed, finger extension band, nerve glides if needed. Skip the loaded stuff tonight.</small></span><span class="ex-prescribe">4 min</span></li>
+      </ul>
+
+      <div class="callout green"><strong>Then bed.</strong> Asleep by 11pm. Up at 6:30am. Day 1 is at 7am — full throw + lift session. Don't shortcut it. The framework starts with the first session done well, not the most sessions done fast.</div>
+    </div>
+
+  </section>
+
+  <!-- ====== TRACKER TAB ====== -->
+  <section class="tab-content" id="tab-tracker">
+
+    <div class="tracker-controls">
+      <div class="tracker-controls-left">
+        <div class="tracker-info">Days complete: <strong id="days-complete">0</strong> / 21</div>
+        <div class="tracker-info">Streak: <strong id="streak">0</strong></div>
+      </div>
+      <button class="btn danger" onclick="resetTracker()">Reset all data</button>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="overall-progress" style="width: 0%;"></div>
+    </div>
+
+    <div id="tracker-days" style="margin-top: 24px;"></div>
+
+  </section>
+
+  <!-- ====== WEIGHT TAB ====== -->
+  <section class="tab-content" id="tab-weight">
+    <div class="weight-section">
+      <h3>Daily morning weigh-in</h3>
+      <p style="color: var(--ink-dim); font-size: 14px; line-height: 1.6; margin-bottom: 12px;">
+        Same scale, same time of day, fed/fasted state consistent. 2–3 kg daily fluctuation is normal — watch the weekly trend.
+      </p>
+      <p style="color: var(--ink); font-size: 14px; line-height: 1.55; font-style: italic;">
+        Phase 0 target: <strong style="color: var(--accent); font-style: normal;">hold steady or slight downward trend.</strong> Phase 1 target: 89–90 kg. Don't drop cals yet — activity does the work.
+      </p>
+      <div class="weight-grid" id="weight-grid"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Phase 0 · Healthy · Built from Brigham return-to-throwing program, Fred Duncan Force Expression, Brewster Building the 95 MPH Body. Frames: Pfaff · Francis · DGR/PRI.<br>
+    The plan is the map. The body has final say.
+  </footer>
+
+</div>
+
+<script>
+  // ============ TAB SWITCHING ============
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ============ STORAGE KEY ============
+  const STORAGE_KEY = 'fgc-baseball-phase0';
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : { days: {}, weights: {}, startDate: null };
+    } catch (e) {
+      return { days: {}, weights: {}, startDate: null };
+    }
+  }
+
+  function saveData(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch (e) { console.error('Storage failed', e); }
+  }
+
+  let data = loadData();
+  if (!data.startDate) {
+    data.startDate = new Date().toISOString().split('T')[0];
+    saveData(data);
+  }
+
+  // ============ DAY DEFINITIONS ============
+  const DAYS = [
+    // Week 1
+    { day: 1, week: 1, dayName: 'Tue · Day 1', subtitle: 'Throw A + Lift A', sessions: ['Throwing — Brigham Phase 1 (Set 1+2)','Lift A — Lower emphasis','Lumbar protocol (Wk 1)','Forearm tolerance'] },
+    { day: 2, week: 1, dayName: 'Wed · Day 2', subtitle: 'Bike Z2 + tissue prep', sessions: ['Bike Z2 · 30–45 min','Lumbar protocol (Wk 1)','Forearm tolerance'] },
+    { day: 3, week: 1, dayName: 'Thu · Day 3', subtitle: 'Off / walk', sessions: ['Walk 20–30 min','Lumbar protocol (Wk 1)','Forearm tolerance'] },
+    { day: 4, week: 1, dayName: 'Fri · Day 4', subtitle: 'Throw B + Lift B', sessions: ['Throwing — Brigham Phase 1','Lift B — Upper emphasis','Lumbar protocol (Wk 1)','Forearm tolerance'] },
+    { day: 5, week: 1, dayName: 'Sat · Day 5', subtitle: 'Bike Z2 + tissue prep', sessions: ['Bike Z2 · 30–45 min','Lumbar protocol (Wk 1)','Forearm tolerance'] },
+    { day: 6, week: 1, dayName: 'Sun · Day 6', subtitle: 'Off · light ROM', sessions: ['Walk 20–30 min','Lumbar protocol (Wk 1)','Forearm tolerance'] },
+    { day: 7, week: 1, dayName: 'Mon · Day 7', subtitle: 'Throw C + Lift A', sessions: ['Throwing — Brigham Phase 1','Lift A — Lower emphasis','Lumbar protocol (Wk 1)','Forearm tolerance'] },
+    // Week 2
+    { day: 8, week: 2, dayName: 'Tue · Day 8', subtitle: 'Bike threshold + tissue prep', sessions: ['Bike threshold · 4×3 min hard','Lumbar protocol (Wk 2 · adds extension)','Forearm tolerance'] },
+    { day: 9, week: 2, dayName: 'Wed · Day 9', subtitle: 'Throw A + Lift B', sessions: ['Throwing — Brigham Phase 1','Lift B — Upper emphasis','Lumbar protocol (Wk 2)','Forearm tolerance'] },
+    { day: 10, week: 2, dayName: 'Thu · Day 10', subtitle: 'Bike Z2 + DGR 20 min', sessions: ['Bike Z2 · 40 min','DGR/PRI · 20 min extended','Forearm tolerance'] },
+    { day: 11, week: 2, dayName: 'Fri · Day 11', subtitle: 'Throw B + Lift A', sessions: ['Throwing — Brigham Phase 1','Lift A — Lower emphasis','Lumbar protocol (Wk 2)','Forearm tolerance'] },
+    { day: 12, week: 2, dayName: 'Sat · Day 12', subtitle: 'Bike Z2 + tissue prep', sessions: ['Bike Z2 · 45 min','Lumbar protocol (Wk 2)','Forearm tolerance'] },
+    { day: 13, week: 2, dayName: 'Sun · Day 13', subtitle: 'Off · walk + breath', sessions: ['Walk 30+ min','Lumbar protocol (Wk 2)','Forearm tolerance'] },
+    { day: 14, week: 2, dayName: 'Mon · Day 14', subtitle: 'GATE · Throw test + Lift B', sessions: ['Throwing — full Phase 1 GATE TEST','Lift B — Upper emphasis','Lumbar protocol (Wk 2)','Forearm tolerance','MID-PHASE GATE CHECK'] },
+    // Week 3
+    { day: 15, week: 3, dayName: 'Tue · Day 15', subtitle: 'Bike threshold + load test', sessions: ['Bike threshold · 5×3 min hard','Lumbar protocol (Wk 3 · adds load test)','Forearm tolerance'] },
+    { day: 16, week: 3, dayName: 'Wed · Day 16', subtitle: 'Throw A + Lift A', sessions: ['Throwing — Brigham Phase 1 (LAST)','Lift A — Lower emphasis','Lumbar protocol (Wk 3)','Forearm tolerance'] },
+    { day: 17, week: 3, dayName: 'Thu · Day 17', subtitle: 'Bike Z2 + DGR', sessions: ['Bike Z2 · 45 min','DGR/PRI · 20 min','Forearm tolerance'] },
+    { day: 18, week: 3, dayName: 'Fri · Day 18', subtitle: 'Throw B + Lift B', sessions: ['Throwing — Brigham Phase 1 (LAST)','Lift B — Upper emphasis','Lumbar protocol (Wk 3)','Forearm tolerance'] },
+    { day: 19, week: 3, dayName: 'Sat · Day 19', subtitle: 'Threshold 4×4 min', sessions: ['Bike threshold · 4×4 min hard','Lumbar protocol (Wk 3)','Forearm tolerance'] },
+    { day: 20, week: 3, dayName: 'Sun · Day 20', subtitle: 'Off · walk + breath', sessions: ['Walk 30+ min','Lumbar protocol (Wk 3)','Forearm tolerance'] },
+    { day: 21, week: 3, dayName: 'Mon · Day 21', subtitle: 'PHASE 0 GATE · Final test', sessions: ['Throwing — full Phase 1 + intent test','Lift A — Lower emphasis','Lumbar load test (PASS/FAIL)','Forearm tolerance','PHASE 0 → PHASE 1 GATE CHECK'] }
+  ];
+
+  function getDayKey(dayNum) { return 'd' + dayNum; }
+
+  function getDayData(dayNum) {
+    const key = getDayKey(dayNum);
+    return data.days[key] || { sessions: [], notes: '', soreness: '', sleep: '' };
+  }
+
+  function setDayData(dayNum, updates) {
+    const key = getDayKey(dayNum);
+    data.days[key] = Object.assign(getDayData(dayNum), updates);
+    saveData(data);
+    renderProgress();
+  }
+
+  function renderTracker() {
+    const container = document.getElementById('tracker-days');
+    container.innerHTML = '';
+
+    let currentWeek = 0;
+    DAYS.forEach((d) => {
+      if (d.week !== currentWeek) {
+        currentWeek = d.week;
+        const header = document.createElement('div');
+        header.className = 'section-label';
+        header.style.marginTop = currentWeek === 1 ? '0' : '36px';
+        header.textContent = `Week ${currentWeek}`;
+        container.appendChild(header);
+      }
+
+      const dayData = getDayData(d.day);
+      const sessionsComplete = dayData.sessions ? dayData.sessions.length : 0;
+      const totalSessions = d.sessions.length;
+      const allDone = sessionsComplete >= totalSessions && totalSessions > 0;
+
+      const card = document.createElement('div');
+      card.className = 'tracker-day';
+      if (allDone) card.classList.add('complete');
+
+      const statusText = allDone ? 'COMPLETE' : sessionsComplete > 0 ? `${sessionsComplete}/${totalSessions}` : 'PENDING';
+
+      card.innerHTML = `
+        <div class="tracker-day-head" data-day="${d.day}">
+          <div class="tracker-day-num">${String(d.day).padStart(2, '0')}</div>
+          <div class="tracker-day-info">
+            <div class="tracker-day-name">${d.dayName}</div>
+            <div class="tracker-day-subtitle">${d.subtitle}</div>
+          </div>
+          <div class="tracker-day-status">${statusText}</div>
+          <div class="tracker-day-toggle">+</div>
+        </div>
+        <div class="tracker-day-body">
+          <div class="tracker-day-inner">
+            <h4>Sessions</h4>
+            ${d.sessions.map((s, i) => {
+              const checked = dayData.sessions && dayData.sessions.includes(i) ? 'checked' : '';
+              return `<label class="session-checkbox">
+                <input type="checkbox" data-day="${d.day}" data-session="${i}" ${checked}>
+                <label>${s}</label>
+              </label>`;
+            }).join('')}
+
+            <div class="day-log-grid">
+              <div class="log-field">
+                <span class="log-label">Sleep last night</span>
+                <input type="text" class="log-input" placeholder="e.g. 7.5h" data-day="${d.day}" data-field="sleep" value="${dayData.sleep || ''}">
+              </div>
+              <div class="log-field">
+                <span class="log-label">Energy this morning</span>
+                <select class="log-input" data-day="${d.day}" data-field="energy">
+                  <option value="">— select —</option>
+                  ${['Excellent','Good','OK','Low','Wrecked'].map(o => `<option ${dayData.energy === o ? 'selected' : ''}>${o}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="soreness-row">
+                <span class="log-label">Soreness (after session)</span>
+                <div class="soreness-options">
+                  ${['None','Mild','Moderate','High','Pain'].map(s => `<button type="button" class="soreness-pill ${dayData.soreness === s ? 'selected' : ''}" data-day="${d.day}" data-soreness="${s}">${s}</button>`).join('')}
+                </div>
+              </div>
+
+              <textarea class="log-textarea" placeholder="Notes — how the arm felt, what you noticed, anything to flag for tomorrow…" data-day="${d.day}" data-field="notes">${dayData.notes || ''}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+
+    bindTrackerEvents();
+    renderProgress();
+  }
+
+  function bindTrackerEvents() {
+    document.querySelectorAll('.tracker-day-head').forEach(head => {
+      head.addEventListener('click', (e) => {
+        if (e.target.matches('input, textarea, button, select, label')) return;
+        head.closest('.tracker-day').classList.toggle('open');
+      });
+    });
+
+    document.querySelectorAll('.session-checkbox input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        const dayNum = parseInt(e.target.dataset.day);
+        const sessionIdx = parseInt(e.target.dataset.session);
+        const dayData = getDayData(dayNum);
+        if (!dayData.sessions) dayData.sessions = [];
+        if (e.target.checked) {
+          if (!dayData.sessions.includes(sessionIdx)) dayData.sessions.push(sessionIdx);
+        } else {
+          dayData.sessions = dayData.sessions.filter(s => s !== sessionIdx);
+        }
+        setDayData(dayNum, dayData);
+        // refresh status text in the card head
+        const card = e.target.closest('.tracker-day');
+        const day = DAYS.find(d => d.day === dayNum);
+        const total = day.sessions.length;
+        const done = dayData.sessions.length;
+        card.querySelector('.tracker-day-status').textContent = done >= total ? 'COMPLETE' : `${done}/${total}`;
+        card.classList.toggle('complete', done >= total);
+      });
+    });
+
+    document.querySelectorAll('.log-input, .log-textarea').forEach(input => {
+      input.addEventListener('change', (e) => {
+        const dayNum = parseInt(e.target.dataset.day);
+        const field = e.target.dataset.field;
+        const dayData = getDayData(dayNum);
+        dayData[field] = e.target.value;
+        setDayData(dayNum, dayData);
+      });
+    });
+
+    document.querySelectorAll('.soreness-pill').forEach(pill => {
+      pill.addEventListener('click', (e) => {
+        const dayNum = parseInt(e.target.dataset.day);
+        const value = e.target.dataset.soreness;
+        const dayData = getDayData(dayNum);
+        dayData.soreness = dayData.soreness === value ? '' : value;
+        setDayData(dayNum, dayData);
+        // update UI
+        const siblings = e.target.parentElement.querySelectorAll('.soreness-pill');
+        siblings.forEach(s => s.classList.remove('selected'));
+        if (dayData.soreness) e.target.classList.add('selected');
+      });
+    });
+  }
+
+  function renderProgress() {
+    let complete = 0;
+    DAYS.forEach(d => {
+      const dd = getDayData(d.day);
+      if (dd.sessions && dd.sessions.length >= d.sessions.length && d.sessions.length > 0) complete++;
+    });
+    document.getElementById('days-complete').textContent = complete;
+    document.getElementById('overall-progress').style.width = (complete / 21 * 100) + '%';
+
+    // streak: consecutive complete days from day 1
+    let streak = 0;
+    for (let i = 1; i <= 21; i++) {
+      const dd = getDayData(i);
+      const day = DAYS.find(x => x.day === i);
+      if (dd.sessions && dd.sessions.length >= day.sessions.length) streak++;
+      else break;
+    }
+    document.getElementById('streak').textContent = streak;
+  }
+
+  // ============ WEIGHT TRACKER ============
+  function renderWeightGrid() {
+    const grid = document.getElementById('weight-grid');
+    grid.innerHTML = '';
+    // 21 days from startDate
+    const start = new Date(data.startDate);
+    for (let i = 0; i < 22; i++) {
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
+      const dateStr = date.toISOString().split('T')[0];
+      const display = date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+      const value = data.weights[dateStr] || '';
+
+      const cell = document.createElement('div');
+      cell.className = 'weight-cell';
+      cell.innerHTML = `
+        <div class="weight-date">${display}</div>
+        <input type="number" step="0.1" class="weight-input-mini" placeholder="kg" value="${value}" data-date="${dateStr}">
+      `;
+      grid.appendChild(cell);
+    }
+    grid.querySelectorAll('.weight-input-mini').forEach(input => {
+      input.addEventListener('change', (e) => {
+        const date = e.target.dataset.date;
+        const val = e.target.value;
+        if (val) data.weights[date] = val;
+        else delete data.weights[date];
+        saveData(data);
+      });
+    });
+  }
+
+  // ============ RESET ============
+  function resetTracker() {
+    if (!confirm('Reset all tracker data? This wipes checkboxes, notes, weights, and soreness. Cannot be undone.')) return;
+    data = { days: {}, weights: {}, startDate: new Date().toISOString().split('T')[0] };
+    saveData(data);
+    renderTracker();
+    renderWeightGrid();
+  }
+
+  // ============ INIT ============
+  renderTracker();
+  renderWeightGrid();
+</script>
+</body>
+</html>

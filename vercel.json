@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/ads", "destination": "/ads-dashboard.html" },
+    { "source": "/baseball", "destination": "/baseball-flowchart.html" },
+    { "source": "/baseball-phase-0", "destination": "/baseball-phase-0.html" }
+  ]
+}

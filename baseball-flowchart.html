@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Return to Baseball · Kyle Cross</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-card: #141414;
+    --bg-elevated: #1c1c1c;
+    --ink: #f4f1ea;
+    --ink-dim: #8a857a;
+    --ink-faint: #4a463e;
+    --line: #2a2722;
+    --accent: #d4a574;   /* warm leather */
+    --red: #c44536;      /* baseball red */
+    --green: #6b8e4e;    /* field green */
+    --blue: #5c7a9c;     /* dusk */
+    --gold: #c89b3c;
+    --p0: #c44536;
+    --p1: #c89b3c;
+    --p2: #6b8e4e;
+    --p3: #5c7a9c;
+    --p4: #9b7eb8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Fraunces', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(212,165,116,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(196,69,54,0.03) 0%, transparent 40%);
+  }
+
+  /* film grain overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 40px 120px;
+    position: relative;
+  }
+
+  /* ====== HEADER ====== */
+  .masthead {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 40px;
+    margin-bottom: 50px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: end;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 18px;
+  }
+
+  h1.title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  h1.title em {
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 18px;
+    color: var(--ink-dim);
+    margin-top: 18px;
+    max-width: 580px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .stamp {
+    border: 1px solid var(--accent);
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-align: right;
+    line-height: 1.7;
+    transform: rotate(-1deg);
+    background: rgba(212,165,116,0.04);
+  }
+
+  .stamp .big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-top: 4px;
+    color: var(--ink);
+  }
+
+  /* ====== TIMELINE ====== */
+  .timeline-section {
+    margin-bottom: 70px;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::before {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .timeline-bar {
+    position: relative;
+    height: 64px;
+    display: flex;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .timeline-bar .seg {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    color: var(--bg);
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border-right: 1px solid rgba(0,0,0,0.3);
+  }
+
+  .timeline-bar .seg:last-child { border-right: none; }
+
+  .timeline-bar .seg[data-phase="0"] { background: var(--p0); flex: 0.6; }
+  .timeline-bar .seg[data-phase="1"] { background: var(--p1); flex: 1; }
+  .timeline-bar .seg[data-phase="2"] { background: var(--p2); flex: 1.2; }
+  .timeline-bar .seg[data-phase="3"] { background: var(--p3); flex: 1.2; }
+  .timeline-bar .seg[data-phase="4"] { background: var(--p4); flex: 1.2; }
+
+  .timeline-bar .seg:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.15);
+  }
+
+  .timeline-bar .seg .wk {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
+  }
+
+  .timeline-anchors {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .anchor {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .anchor.special {
+    color: var(--accent);
+  }
+
+  .anchor strong {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+
+  .anchor.special strong {
+    color: var(--accent);
+  }
+
+  /* ====== PHASE CARDS ====== */
+  .phases {
+    display: grid;
+    gap: 24px;
+    margin-bottom: 70px;
+  }
+
+  .phase {
+    position: relative;
+    background: var(--bg-card);
+    border-left: 4px solid var(--accent);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .phase[data-phase="0"] { border-left-color: var(--p0); }
+  .phase[data-phase="1"] { border-left-color: var(--p1); }
+  .phase[data-phase="2"] { border-left-color: var(--p2); }
+  .phase[data-phase="3"] { border-left-color: var(--p3); }
+  .phase[data-phase="4"] { border-left-color: var(--p4); }
+
+  .phase-head {
+    padding: 28px 32px 24px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .phase-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    line-height: 0.8;
+    color: var(--ink-faint);
+    letter-spacing: -0.02em;
+  }
+
+  .phase[data-phase="0"] .phase-num { color: var(--p0); }
+  .phase[data-phase="1"] .phase-num { color: var(--p1); }
+  .phase[data-phase="2"] .phase-num { color: var(--p2); }
+  .phase[data-phase="3"] .phase-num { color: var(--p3); }
+  .phase[data-phase="4"] .phase-num { color: var(--p4); }
+
+  .phase-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .phase-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    display: flex;
+    gap: 12px;
+  }
+
+  .phase-tag .pill {
+    border: 1px solid var(--line);
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+
+  .phase-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+
+  .phase-name em {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 28px;
+    color: var(--accent);
+  }
+
+  .phase-goal {
+    font-size: 14px;
+    color: var(--ink-dim);
+    margin-top: 4px;
+    font-style: italic;
+    max-width: 480px;
+  }
+
+  .phase-toggle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 8px 14px;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+  }
+
+  .phase.open .phase-toggle {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .phase-toggle::after {
+    content: " +";
+    display: inline-block;
+    margin-left: 4px;
+    transition: transform 0.2s ease;
+  }
+
+  .phase.open .phase-toggle::after {
+    content: " −";
+  }
+
+  .phase-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .phase.open .phase-body {
+    max-height: 4000px;
+  }
+
+  .phase-body-inner {
+    padding: 0 32px 36px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ====== QUALITY GRID ====== */
+  .quality-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+
+  .quality {
+    background: var(--bg-elevated);
+    border-radius: 2px;
+    padding: 20px 22px;
+    border-top: 2px solid var(--line);
+  }
+
+  .quality-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quality-icon {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+  }
+
+  .quality ul {
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink);
+    font-family: 'Fraunces', serif;
+  }
+
+  .quality li {
+    padding: 4px 0;
+    padding-left: 14px;
+    position: relative;
+    color: rgba(244, 241, 234, 0.85);
+  }
+
+  .quality li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--ink-faint);
+  }
+
+  /* ====== GATE / PASS-FAIL ====== */
+  .gate {
+    margin-top: 28px;
+    padding: 24px 28px;
+    background: linear-gradient(135deg, rgba(196,69,54,0.08), rgba(212,165,116,0.04));
+    border: 1px dashed var(--accent);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .gate-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .gate-label::before {
+    content: "▲";
+    color: var(--red);
+  }
+
+  .gate-checks {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px 24px;
+  }
+
+  .gate-checks li {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding-left: 24px;
+    position: relative;
+    color: var(--ink);
+  }
+
+  .gate-checks li::before {
+    content: "□";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  /* ====== WEEK STRUCTURE ====== */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 24px;
+    padding: 20px;
+    background: var(--bg-elevated);
+    border-radius: 2px;
+  }
+
+  .day {
+    padding: 14px 10px;
+    background: var(--bg-card);
+    border-radius: 2px;
+    text-align: center;
+    border-top: 3px solid var(--line);
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .day.high { border-top-color: var(--red); }
+  .day.low { border-top-color: var(--blue); }
+  .day.off { border-top-color: var(--ink-faint); opacity: 0.6; }
+
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+  }
+
+  .day-cns {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+
+  .day-cns.h { color: var(--red); }
+  .day-cns.l { color: var(--blue); }
+
+  .day-content {
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink);
+    text-align: left;
+    margin-top: 6px;
+    font-family: 'Fraunces', serif;
+  }
+
+  .day-content small {
+    display: block;
+    color: var(--ink-dim);
+    font-size: 10px;
+    padding: 2px 0;
+  }
+
+  /* ====== PRINCIPLES STRIP ====== */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0;
+    margin: 50px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .principle {
+    padding: 28px 24px;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+
+  .principle:last-child { border-right: none; }
+
+  .principle-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    margin-bottom: 12px;
+  }
+
+  .principle-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.1;
+  }
+
+  .principle-detail {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-dim);
+    font-style: italic;
+  }
+
+  /* ====== DECISION TREE ====== */
+  .decision-tree {
+    margin: 60px 0;
+    padding: 40px 32px;
+    background: var(--bg-card);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .decision-tree::before {
+    content: "DECISION TREE";
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--ink-faint);
+  }
+
+  .tree-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.04em;
+    margin-bottom: 30px;
+    color: var(--ink);
+  }
+
+  .tree-title em {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .tree-nodes {
+    display: grid;
+    gap: 16px;
+  }
+
+  .tree-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .tree-question {
+    background: var(--bg-elevated);
+    padding: 18px 20px;
+    border-left: 3px solid var(--accent);
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    font-style: italic;
+  }
+
+  .tree-answer {
+    padding: 18px 20px;
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+
+  .tree-answer.yes {
+    background: rgba(107,142,78,0.08);
+    border: 1px solid rgba(107,142,78,0.3);
+    color: var(--ink);
+  }
+
+  .tree-answer.no {
+    background: rgba(196,69,54,0.08);
+    border: 1px solid rgba(196,69,54,0.3);
+    color: var(--ink);
+  }
+
+  .tree-answer .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+  }
+
+  .tree-answer.yes .label { color: var(--green); }
+  .tree-answer.no .label { color: var(--red); }
+
+  /* ====== THIS WEEK ====== */
+  .this-week {
+    margin-top: 70px;
+    padding: 40px;
+    background: linear-gradient(135deg, rgba(212,165,116,0.06), transparent);
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .this-week::before {
+    content: "START HERE";
+    position: absolute;
+    top: -1px;
+    left: 30px;
+    transform: translateY(-50%);
+    background: var(--bg);
+    color: var(--accent);
+    padding: 4px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    border: 1px solid var(--accent);
+  }
+
+  .this-week h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.03em;
+    margin-bottom: 8px;
+  }
+
+  .this-week h2 em {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .this-week-sub {
+    color: var(--ink-dim);
+    font-style: italic;
+    margin-bottom: 28px;
+    font-size: 15px;
+  }
+
+  .tasks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .task {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    background: var(--bg-card);
+    border-radius: 2px;
+    align-items: flex-start;
+  }
+
+  .task-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--accent);
+    line-height: 1;
+    min-width: 24px;
+  }
+
+  .task-text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .task-text strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ====== FOOTER ====== */
+  .footer {
+    margin-top: 80px;
+    padding-top: 30px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+    line-height: 1.8;
+    letter-spacing: 0.05em;
+  }
+
+  /* ====== MOBILE ====== */
+  @media (max-width: 768px) {
+    .container { padding: 32px 20px 80px; }
+    .masthead {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .stamp { justify-self: start; }
+    .phase-head {
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+    }
+    .phase-toggle { grid-column: 1 / -1; justify-self: start; margin-top: 8px; }
+    .phase-num { font-size: 48px; }
+    .phase-name { font-size: 28px; }
+    .phase-name em { font-size: 22px; }
+    .week-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .tree-row {
+      grid-template-columns: 1fr;
+    }
+    .principles { grid-template-columns: 1fr; }
+    .principle { border-right: none; border-bottom: 1px solid var(--line); }
+    .principle:last-child { border-bottom: none; }
+    .timeline-anchors { font-size: 9px; }
+    .anchor strong { font-size: 13px; }
+  }
+
+  /* ====== DETAIL CTA ====== */
+  .detail-cta {
+    margin-top: 24px;
+    padding: 22px 28px;
+    background: linear-gradient(135deg, rgba(212,165,116,0.08), rgba(196,69,54,0.04));
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .detail-cta-text {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .detail-cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .detail-cta-sub {
+    font-size: 13px;
+    color: var(--ink-dim);
+    font-style: italic;
+  }
+
+  .detail-cta-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 14px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .detail-cta-btn:hover {
+    background: var(--ink);
+    transform: translateY(-1px);
+  }
+
+  /* ====== ANIMATIONS ====== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .masthead, .timeline-section, .phases > *, .principles, .decision-tree, .this-week {
+    animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .timeline-section { animation-delay: 0.1s; }
+  .phase:nth-child(1) { animation-delay: 0.15s; }
+  .phase:nth-child(2) { animation-delay: 0.2s; }
+  .phase:nth-child(3) { animation-delay: 0.25s; }
+  .phase:nth-child(4) { animation-delay: 0.3s; }
+  .phase:nth-child(5) { animation-delay: 0.35s; }
+  .principles { animation-delay: 0.4s; }
+  .decision-tree { animation-delay: 0.45s; }
+  .this-week { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ============ NAV ============ -->
+  <nav style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--line);">
+    <a href="/" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--ink-dim); text-decoration: none; text-transform: uppercase;">← FGC Apps</a>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.25em; color: var(--accent); border: 1px solid var(--accent); padding: 4px 10px; border-radius: 2px;">OVERVIEW</span>
+  </nav>
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Operating Document · Kyle Cross · Personal</div>
+      <h1 class="title">Return to <em>the mound.</em></h1>
+      <p class="subtitle">A 22–26 week framework from December layoff to game-ready starter. Healthy → Fit → Athletic → Specific. The plan is the map. The body has final say.</p>
+    </div>
+    <div class="stamp">
+      Target<br>
+      <span class="big">LATE OCT '26</span>
+      September if body says yes
+    </div>
+  </header>
+
+  <!-- ============ TIMELINE ============ -->
+  <section class="timeline-section">
+    <div class="section-label">22–26 Week Arc</div>
+    <div class="timeline-bar">
+      <div class="seg" data-phase="0">0 · HEALTHY <span class="wk">wk 1–3</span></div>
+      <div class="seg" data-phase="1">1 · FIT <span class="wk">wk 4–8</span></div>
+      <div class="seg" data-phase="2">2 · ACCUMULATION <span class="wk">wk 9–14</span></div>
+      <div class="seg" data-phase="3">3 · INTENSIFICATION <span class="wk">wk 15–20</span></div>
+      <div class="seg" data-phase="4">4 · IN-SEASON <span class="wk">wk 21+</span></div>
+    </div>
+    <div class="timeline-anchors">
+      <div class="anchor"><strong>NOW</strong>May · 93–94 kg</div>
+      <div class="anchor"><strong>JUN</strong>90 ft throws</div>
+      <div class="anchor"><strong>JUL</strong>Long toss · 88–89 kg</div>
+      <div class="anchor"><strong>AUG</strong>Mound · velo block</div>
+      <div class="anchor anchor special"><strong>SEP</strong>Earliest games</div>
+      <div class="anchor anchor special"><strong>OCT</strong>Planned start</div>
+      <div class="anchor"><strong>NOV</strong>Buffer / late start</div>
+    </div>
+  </section>
+
+  <!-- ============ PHASE CARDS ============ -->
+  <section class="phases">
+
+    <!-- PHASE 0 -->
+    <article class="phase open" data-phase="0">
+      <div class="phase-head">
+        <div class="phase-num">0</div>
+        <div class="phase-meta">
+          <div class="phase-tag">
+            <span class="pill">Week 1–3</span>
+            <span class="pill">HEALTHY</span>
+            <span class="pill">Brigham Phase 1</span>
+          </div>
+          <div class="phase-name">Fix the <em>substrate.</em></div>
+          <div class="phase-goal">Joints, tissue, nervous system tolerate work. Engine starts. Arm passes pass/fail.</div>
+        </div>
+        <div class="phase-toggle">Expand</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div class="quality-grid">
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚾</span> Throwing</div>
+              <ul>
+                <li>Brigham Phase 1: 15 steps, 2–3 × 25 throws on a line</li>
+                <li>Wk 1: 2 on / 1 off · Wk 2–3: 3×/week</li>
+                <li>Throwers Ten every throwing day</li>
+                <li>Film mechanics — footwork is non-negotiable</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">♥</span> Aerobic (bike-led)</div>
+              <ul>
+                <li>Z2 base 3×/wk · 30–45 min · nasal-breathing</li>
+                <li>Threshold intro wk 2: 4–6 × 3 min hard / 3 min easy</li>
+                <li>Bike, not run — joints haven't earned impact</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚙</span> Strength · Hypertrophy</div>
+              <ul>
+                <li>3×/wk full body A/B/A · low fatigue</li>
+                <li>8–12 reps compounds · 12–15 accessories</li>
+                <li>Trap bar DL, goblet squat, split squat, DB bench, rows, RDL</li>
+                <li>Avoid: heavy back squat, straight-bar bench, OH press, Olympic lifts</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">▽</span> Lumbar (gating)</div>
+              <ul>
+                <li>Daily 5–10 min · PRI / DGR breath, ZOA</li>
+                <li>Dead bugs, McGill big 3, controlled prone press-up</li>
+                <li>If it provokes, regress · this is the most important quality</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">✺</span> Forearm · Wrist</div>
+              <ul>
+                <li>Daily 10 min · low load, high frequency</li>
+                <li>Wrist roller, pronation, finger extension band, nerve glides</li>
+                <li>Never to fatigue · tolerance not strength</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">○</span> Body Comp</div>
+              <ul>
+                <li>Don't drop calories yet · activity does the work</li>
+                <li>Protein 1.8–2.2 g/kg · sleep 7.5–9 h</li>
+                <li>Daily morning weigh-in</li>
+                <li>89–90 kg by end of Phase 1, not Phase 0</li>
+              </ul>
+            </div>
+          </div>
+          <div class="gate">
+            <div class="gate-label">Pass / Fail · clear before Phase 1</div>
+            <ul class="gate-checks">
+              <li>Brigham Phase 1 pain-free, 75%+ accuracy</li>
+              <li>Bike Z2 30+ min comfortable at RPE 5/10</li>
+              <li>No flexor flare for 7 consecutive days</li>
+              <li>Prone press-up to full extension pain-free</li>
+              <li>Sleep + recovery markers solid</li>
+            </ul>
+          </div>
+          <div class="detail-cta">
+            <div class="detail-cta-text">
+              <div class="detail-cta-title">Phase 0 detail · with tracker</div>
+              <div class="detail-cta-sub">Full session breakdowns, daily checklists, weight log, soreness tracking. Open this and use it daily.</div>
+            </div>
+            <a href="/baseball-phase-0" class="detail-cta-btn">Open Phase 0 →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PHASE 1 -->
+    <article class="phase" data-phase="1">
+      <div class="phase-head">
+        <div class="phase-num">1</div>
+        <div class="phase-meta">
+          <div class="phase-tag">
+            <span class="pill">Week 4–8</span>
+            <span class="pill">GPP · FIT</span>
+            <span class="pill">45 → 90 ft</span>
+          </div>
+          <div class="phase-name">Build the <em>engine.</em></div>
+          <div class="phase-goal">Aerobic capacity climbs. Strength foundation. Throwing distance grows. Hit 89–90 kg.</div>
+        </div>
+        <div class="phase-toggle">Expand</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div class="quality-grid">
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚾</span> Throwing (Brigham)</div>
+              <ul>
+                <li>Wk 4: 45 ft L1 → L2</li>
+                <li>Wk 5: 60 ft L1 → L2</li>
+                <li>Wk 6–7: 90 ft L1 → L2</li>
+                <li>Wk 8: 105 ft L1</li>
+                <li>Heat → mobility → throw → ice</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">♥</span> Aerobic · Engine Build</div>
+              <ul>
+                <li>Z2 base 2×/wk · 45–60 min</li>
+                <li>Threshold 2×/wk · 5×3 → 6×4 → 5×5 min</li>
+                <li>VO2 intro wk 6: 6 × 30s all-out / 4 min rest</li>
+                <li>Tempo running wk 7+ on grass · 6–8 × 100m @ 70%</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚙</span> Strength · Your Window</div>
+              <ul>
+                <li>3×/wk · slightly more loaded · 6–10 compounds</li>
+                <li>Trap bar DL RPE 7–8, front squat, neutral-grip DB bench, pull-ups, hip thrusts</li>
+                <li>HYPERTROPHY WINDOW: build 2–3 kg LBM while losing fat</li>
+                <li>Larger Type II fibres = more force later</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">↟</span> Plyometrics · Extensive Only</div>
+              <ul>
+                <li>2×/wk · low-amplitude, cyclical, high volume</li>
+                <li>Pogos, ankle hops, line hops, rudiment hops · 3 × 20–30</li>
+                <li>NO depth work yet · tissue tolerance first</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">▽</span> Lumbar · Load It</div>
+              <ul>
+                <li>Jefferson curls light, weighted carries, bird dog complexes</li>
+                <li>Prone Y/T/W with extension hold, controlled bridges</li>
+                <li>Weekly test: tall plank → prone press-up → 10s hold</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">○</span> Body Comp · 89 kg target</div>
+              <ul>
+                <li>Lean calories slightly if scale isn't trending</li>
+                <li>Daily weigh-in · weekly trend = signal</li>
+                <li>Target ~89 kg by end of phase</li>
+              </ul>
+            </div>
+          </div>
+          <div class="gate">
+            <div class="gate-label">Pass / Fail · clear before Phase 2</div>
+            <ul class="gate-checks">
+              <li>90 ft throwing pain-free, full intent on warm-up</li>
+              <li>Threshold bike: 6×4 min hard, recover within 3 min</li>
+              <li>VO2 set: 6×30s all-out completed</li>
+              <li>Trap bar DL at BW × 1.5 for 5 reps</li>
+              <li>Full prone press-up + 30s hold pain-free</li>
+              <li>Bodyweight 89–90 kg</li>
+            </ul>
+          </div>
+          <div class="detail-cta" style="opacity: 0.55;">
+            <div class="detail-cta-text">
+              <div class="detail-cta-title">Phase 1 detail · build when ready</div>
+              <div class="detail-cta-sub">Fleshed-out sessions, tracker, and gates — built out when you finish Phase 0. Ask Claude to "build out Phase 1" near the end of week 3.</div>
+            </div>
+            <span class="detail-cta-btn" style="background: var(--ink-faint); color: var(--bg); cursor: not-allowed; opacity: 0.6;">Locked</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PHASE 2 -->
+    <article class="phase" data-phase="2">
+      <div class="phase-head">
+        <div class="phase-num">2</div>
+        <div class="phase-meta">
+          <div class="phase-tag">
+            <span class="pill">Week 9–14</span>
+            <span class="pill">ACCUMULATION</span>
+            <span class="pill">90 → 120 ft + flat ground</span>
+          </div>
+          <div class="phase-name">Density &amp; <em>capacity.</em></div>
+          <div class="phase-goal">Repeat-quality work across the week. Force expression introduced. Med ball intro. Hit 88–89 kg.</div>
+        </div>
+        <div class="phase-toggle">Expand</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div class="quality-grid">
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚾</span> Throwing · Distance + Flat Ground</div>
+              <ul>
+                <li>Wk 9: 105 ft L2</li>
+                <li>Wk 10–11: 120 ft L1 → L2 · begin flat ground 45 ft</li>
+                <li>Wk 12: long toss progression</li>
+                <li>Wk 13–14: flat ground 50–55 ft · 50–60% intent</li>
+                <li>10-min toss on off days</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">♥</span> Aerobic · Maintain &amp; Sharpen</div>
+              <ul>
+                <li>Z2 maintenance 1–2×/wk · 30–45 min</li>
+                <li>VO2 max 1–2×/wk · 6–8 × 30s / 4 min rest</li>
+                <li>Tempo 1×/wk if joints OK · 8–10 × 100m @ 70%</li>
+                <li>Aerobic is now MAINTENANCE, not building</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚙</span> Strength · Power Shift</div>
+              <ul>
+                <li>3×/wk · lower volume, higher intent</li>
+                <li>Compounds 70–85% RPE 7–8.5 · 3–6 reps</li>
+                <li>Dynamic effort day: trap bar jumps, jump squats (15–20% BW)</li>
+                <li>Banded KB swings (Brewster's Olympic-lift substitute)</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">↟</span> Plyos · Bridge to Intensive</div>
+              <ul>
+                <li>Day 1 extensive: pogos, low hurdle hops, A-skips · 60–80 contacts</li>
+                <li>Day 2 intro intensive: broad jump, vertical, 1-leg hops · 15–25 contacts</li>
+                <li>Full recovery between intensive contacts</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⟳</span> Med Ball · Rotational Power</div>
+              <ul>
+                <li>2×/wk · after throwing</li>
+                <li>Scoop toss, shotput throw, overhead slam · 4–6 × 5–8</li>
+                <li>Single best velocity transfer outside throwing itself</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">▽</span> Lumbar · Capacity Lock</div>
+              <ul>
+                <li>Weighted prone press-ups, banded reverse hypers, single-leg RDL</li>
+                <li>Repeated loaded extension cycles tolerated by end of phase</li>
+                <li>This is the gate to mound work</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚂</span> Hitting</div>
+              <ul>
+                <li>3×/wk · full cage · 60–80 swings</li>
+                <li>Hip-shoulder separation, ground reaction · transfers to pitching</li>
+                <li>Don't hit day before high-intent throwing</li>
+              </ul>
+            </div>
+          </div>
+          <div class="gate">
+            <div class="gate-label">Pass / Fail · clear before Phase 3</div>
+            <ul class="gate-checks">
+              <li>120 ft throwing comfortable · flat ground 50 ft @ 60% pain-free</li>
+              <li>VO2 6×30s all-out clean · lactate clears within 5 min</li>
+              <li>Loaded lumbar extension complexes pain-free</li>
+              <li>Broad jump within 10% of historical best</li>
+              <li>Med ball rotational power feels coordinated</li>
+              <li>Bodyweight 88–89 kg · LBM up vs Phase 0</li>
+            </ul>
+          </div>
+          <div class="detail-cta" style="opacity: 0.55;">
+            <div class="detail-cta-text">
+              <div class="detail-cta-title">Phase 2 detail · build when ready</div>
+              <div class="detail-cta-sub">Build out near the end of Phase 1. Med ball intro, plyo bridge, long toss progressions.</div>
+            </div>
+            <span class="detail-cta-btn" style="background: var(--ink-faint); color: var(--bg); cursor: not-allowed; opacity: 0.6;">Locked</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PHASE 3 -->
+    <article class="phase" data-phase="3">
+      <div class="phase-head">
+        <div class="phase-num">3</div>
+        <div class="phase-meta">
+          <div class="phase-tag">
+            <span class="pill">Week 15–20</span>
+            <span class="pill">INTENSIFICATION</span>
+            <span class="pill">MOUND · VELO BLOCK</span>
+          </div>
+          <div class="phase-name">Express force <em>fast.</em></div>
+          <div class="phase-goal">Your money phase. Brigham mound program. The 3–4 mph lives here. CNS learns to fire.</div>
+        </div>
+        <div class="phase-toggle">Expand</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div class="quality-grid">
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚾</span> Brigham Mound Program</div>
+              <ul>
+                <li>Wk 15: L1 · FB only @ 50 ft from mound</li>
+                <li>Wk 16: L2 · CH added (1 of 5) @ 55 ft</li>
+                <li>Wk 17: L3 · 40 throws @ 60'6"</li>
+                <li>Wk 18: L4 · short bullpen 8–10 min, BrB 1 of 5</li>
+                <li>Wk 19: L5 · short bullpen 10–12 min</li>
+                <li>Wk 20: L6 · full bullpen 12–15 min</li>
+                <li>Rotation: Thr/Off/Thr/Off/Off/Thr/Off/Thr/Off/Off</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚙</span> Dynamic Effort + Maintenance</div>
+              <ul>
+                <li>3×/wk · Force Expression style</li>
+                <li>Mon: plyos + DE upper (50–60% × 3 × 3, max intent)</li>
+                <li>Wed: plyos + DE lower (jump squat 6×2) + ME upper (3RM)</li>
+                <li>Fri: contrast (heavy → explosive) + accessories</li>
+                <li>Hypertrophy = MAINTENANCE only · teach muscle to fire fast</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">↟</span> Plyos · Intensive</div>
+              <ul>
+                <li>2×/wk · low volume, max intent, full recovery</li>
+                <li>Depth jumps (start 30 cm, build), single-leg bounds, multi-response hurdle hops</li>
+                <li>10–20 high-quality contacts only</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⟳</span> Med Ball · Velocity Driver</div>
+              <ul>
+                <li>3×/wk · after throwing</li>
+                <li>Max intent rotational, oscillatory pulse-throws, overhead stomp</li>
+                <li>4–6 × 3–5 reps · full recovery</li>
+                <li>This is where 88→92 and 92→95 live</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">»</span> Speed · Light Sprint Intro</div>
+              <ul>
+                <li>1×/wk if joints OK</li>
+                <li>Acceleration: 6–8 × 20–30m @ 90–95% · 3 min rest</li>
+                <li>Not "cardio" — CNS work</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">~</span> Bands · The Secret Sauce</div>
+              <ul>
+                <li>2×/wk · 10–15 min standalone or layered onto throw warm-up</li>
+                <li>J-bands, plyocare wall throws, oscillatory DB rotations</li>
+                <li>Trains the fast-end of force-velocity curve at the shoulder</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">♥</span> Aerobic · Maintenance</div>
+              <ul>
+                <li>2×/wk Z2 · 30 min on bike</li>
+                <li>1×/wk threshold or VO2 to hold ceiling</li>
+                <li>Don't lose what you built</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">▽</span> Lumbar · Locked In</div>
+              <ul>
+                <li>Maintenance · 2×/wk loaded extension</li>
+                <li>Daily breath / PRI work</li>
+                <li>You earned this · keep it durable</li>
+              </ul>
+            </div>
+          </div>
+          <div class="gate">
+            <div class="gate-label">Pass / Fail · clear before Phase 4</div>
+            <ul class="gate-checks">
+              <li>Full bullpen 12–15 min completed pain-free</li>
+              <li>Throwing intent feels effortless, not forced</li>
+              <li>Lumbar fully tolerant of mound delivery volume</li>
+              <li>Body comp locked at 88–89 kg</li>
+              <li>Velo trending up — this is when you feel the 3–4 mph</li>
+            </ul>
+          </div>
+          <div class="detail-cta" style="opacity: 0.55;">
+            <div class="detail-cta-text">
+              <div class="detail-cta-title">Phase 3 detail · build when ready</div>
+              <div class="detail-cta-sub">Build out near end of Phase 2. The velo block — depth jumps, oscillatory bands, mound program L1–6.</div>
+            </div>
+            <span class="detail-cta-btn" style="background: var(--ink-faint); color: var(--bg); cursor: not-allowed; opacity: 0.6;">Locked</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PHASE 4 -->
+    <article class="phase" data-phase="4">
+      <div class="phase-head">
+        <div class="phase-num">4</div>
+        <div class="phase-meta">
+          <div class="phase-tag">
+            <span class="pill">Week 21+</span>
+            <span class="pill">SPECIFIC · IN-SEASON</span>
+            <span class="pill">Brewster Blueprint</span>
+          </div>
+          <div class="phase-name">Express it on <em>game day.</em></div>
+          <div class="phase-goal">Maintain everything. Don't lose weight. Pitcher first, lifter second. 6-day starter rotation.</div>
+        </div>
+        <div class="phase-toggle">Expand</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+
+          <div class="section-label" style="margin-top: 24px;">6-Day Starter Rotation</div>
+          <div class="week-grid">
+            <div class="day high">
+              <div class="day-name">D0</div>
+              <div class="day-cns h">START · HIGH</div>
+              <div class="day-content">PITCH 4–6 innings<small>Conditioning A post-game</small></div>
+            </div>
+            <div class="day low">
+              <div class="day-name">D1</div>
+              <div class="day-cns l">RECOVER</div>
+              <div class="day-content">Tolerance throws<small>Lower A + Upper A</small></div>
+            </div>
+            <div class="day low">
+              <div class="day-name">D2</div>
+              <div class="day-cns l">LOW</div>
+              <div class="day-content">Light flat ground<small>Conditioning B</small></div>
+            </div>
+            <div class="day high">
+              <div class="day-name">D3</div>
+              <div class="day-cns h">HIGH</div>
+              <div class="day-content">BULLPEN<small>Lower B + Upper B post-bullpen</small></div>
+            </div>
+            <div class="day low">
+              <div class="day-name">D4</div>
+              <div class="day-cns l">LOW</div>
+              <div class="day-content">Tolerance throws<small>Upper B or Cond A</small></div>
+            </div>
+            <div class="day low">
+              <div class="day-name">D5</div>
+              <div class="day-cns l">PREP</div>
+              <div class="day-content">Light flat ground<small>OFF lifting</small></div>
+            </div>
+            <div class="day off">
+              <div class="day-name">D6</div>
+              <div class="day-cns">OFF</div>
+              <div class="day-content">Walk, mobility, rest</div>
+            </div>
+          </div>
+
+          <div class="quality-grid">
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚙</span> Strength (Brewster Principles)</div>
+              <ul>
+                <li>3–4 sessions / week</li>
+                <li>Loads at 85–90% of Phase 3 baseline</li>
+                <li>Volume reduced 40–50% · 4×10 becomes 2×10</li>
+                <li>Maintenance, not progression</li>
+                <li>You should NOT fail reps in-season</li>
+                <li>Keep DE + plyos + med ball · velocity expression</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⊘</span> Avoid In-Season</div>
+              <ul>
+                <li>Eccentric-heavy training (DOMS competes with throwing)</li>
+                <li>High-volume forearm work (throwing IS forearm load)</li>
+                <li>Olympic lifts · kipping · straight-bar dips</li>
+                <li>Heavy overhead press · heavy back squat · barbell snatch</li>
+                <li>Subs: trap bar jumps, banded KB swings, neutral-grip DB bench</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">○</span> Body Comp · Lock 88–89 kg</div>
+              <ul>
+                <li>Daily morning weigh-in (Brewster's chart)</li>
+                <li>2–3 lb daily = normal · weekly trend = signal</li>
+                <li>Calorie maintenance is priority #1</li>
+                <li>Pitchers lose 10–20 lbs / season by accident</li>
+              </ul>
+            </div>
+            <div class="quality">
+              <div class="quality-name"><span class="quality-icon">⚾</span> Throwing Maintenance</div>
+              <ul>
+                <li>Tolerance throws daily on non-pitch days</li>
+                <li>Light bullpen day 3 of rotation</li>
+                <li>Listen to the arm · if it's not ready, don't throw</li>
+              </ul>
+            </div>
+          </div>
+          <div class="detail-cta" style="opacity: 0.55;">
+            <div class="detail-cta-text">
+              <div class="detail-cta-title">Phase 4 detail · build when ready</div>
+              <div class="detail-cta-sub">Build out near end of Phase 3. Starter rotation specifics, in-season nutrition, game-day routine.</div>
+            </div>
+            <span class="detail-cta-btn" style="background: var(--ink-faint); color: var(--bg); cursor: not-allowed; opacity: 0.6;">Locked</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ PRINCIPLES ============ -->
+  <section>
+    <div class="section-label">The Five Operating Principles</div>
+    <div class="principles">
+      <div class="principle">
+        <div class="principle-num">01 · PFAFF</div>
+        <div class="principle-name">Healthy → Fit → Athletic</div>
+        <div class="principle-detail">The order is not optional. Earn the next stage.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-num">02 · DUNCAN</div>
+        <div class="principle-name">Vertical Integration</div>
+        <div class="principle-detail">Every quality every week. Emphasis shifts, qualities don't disappear.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-num">03 · FRANCIS</div>
+        <div class="principle-name">High / Low Architecture</div>
+        <div class="principle-detail">Never two high CNS days back to back. Biology, not philosophy.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-num">04 · BRIGHAM</div>
+        <div class="principle-name">Pass / Fail</div>
+        <div class="principle-detail">If the body says no, drop back one phase. No heroics.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-num">05 · BREWSTER</div>
+        <div class="principle-name">LBM Drives Velo</div>
+        <div class="principle-detail">Bigger Type II fibres = more force. Hypertrophy now, express later.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DECISION TREE ============ -->
+  <section class="decision-tree">
+    <div class="tree-title">When the body talks · <em>listen.</em></div>
+    <div class="tree-nodes">
+      <div class="tree-row">
+        <div class="tree-question">Pain during throwing?</div>
+        <div class="tree-answer no">
+          <span class="label">→ STOP</span>
+          Day off · drop back one phase the next day
+        </div>
+        <div class="tree-answer yes">
+          <span class="label">→ NO PAIN</span>
+          Continue at current phase
+        </div>
+      </div>
+      <div class="tree-row">
+        <div class="tree-question">Soreness next day, doesn't clear after warm-up?</div>
+        <div class="tree-answer no">
+          <span class="label">→ STOP</span>
+          Day off · drop back one phase
+        </div>
+        <div class="tree-answer yes">
+          <span class="label">→ CLEARS</span>
+          Continue at current phase
+        </div>
+      </div>
+      <div class="tree-row">
+        <div class="tree-question">Lumbar provokes during loading?</div>
+        <div class="tree-answer no">
+          <span class="label">→ REGRESS</span>
+          Back to last tolerated load · maintain · re-test in 7 days
+        </div>
+        <div class="tree-answer yes">
+          <span class="label">→ TOLERATED</span>
+          Hold current load 1 wk · then progress
+        </div>
+      </div>
+      <div class="tree-row">
+        <div class="tree-question">Flexor flare or tingling?</div>
+        <div class="tree-answer no">
+          <span class="label">→ STOP THROWING</span>
+          Physio · rebuild from Brigham Phase 1
+        </div>
+        <div class="tree-answer yes">
+          <span class="label">→ NO ISSUE</span>
+          Maintain daily tolerance work
+        </div>
+      </div>
+      <div class="tree-row">
+        <div class="tree-question">Bodyweight trending wrong direction over 7 days?</div>
+        <div class="tree-answer no">
+          <span class="label">→ ADJUST CALORIES</span>
+          Add 200–400 cal/day · re-check in 7
+        </div>
+        <div class="tree-answer yes">
+          <span class="label">→ ON TRACK</span>
+          Hold and continue
+        </div>
+      </div>
+      <div class="tree-row">
+        <div class="tree-question">High day output sloppy / grinding?</div>
+        <div class="tree-answer no">
+          <span class="label">→ MORE RECOVERY</span>
+          Insufficient recovery, not insufficient volume (Duncan)
+        </div>
+        <div class="tree-answer yes">
+          <span class="label">→ QUALITY HIGH</span>
+          System working · keep going
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THIS WEEK ============ -->
+  <section class="this-week">
+    <h2>This <em>week.</em></h2>
+    <div class="this-week-sub">Don't plan week 2 yet. See what week 1 shows.</div>
+    <div class="tasks">
+      <div class="task"><div class="task-num">01</div><div class="task-text"><strong>Today:</strong> Weigh in. Photo. Save baseline.</div></div>
+      <div class="task"><div class="task-num">02</div><div class="task-text"><strong>Day 1 throwing:</strong> Brigham Phase 1 · 15 steps · 25 throws × 2 sets · film one set · heat → throw → ice</div></div>
+      <div class="task"><div class="task-num">03</div><div class="task-text"><strong>Bike Z2:</strong> 30 min · conversational pace · nasal breathing</div></div>
+      <div class="task"><div class="task-num">04</div><div class="task-text"><strong>Find physio:</strong> Lumbar + flexor screen if not already engaged · gating thing</div></div>
+      <div class="task"><div class="task-num">05</div><div class="task-text"><strong>First lift:</strong> Trap bar DL · goblet squat · DB bench · 1-arm row · RDL · push-ups · 3 × 8–12 · conservative loads</div></div>
+      <div class="task"><div class="task-num">06</div><div class="task-text"><strong>Daily PRI/DGR breath work:</strong> 5 min minimum</div></div>
+      <div class="task"><div class="task-num">07</div><div class="task-text"><strong>Daily forearm/wrist:</strong> 10 min · low load · never to fatigue</div></div>
+      <div class="task"><div class="task-num">08</div><div class="task-text"><strong>Weigh in every morning:</strong> Photo weekly · track somewhere · the data is the signal</div></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Built from Brigham return-to-throwing program · Fred Duncan Force Expression · Brewster Building the 95 MPH Body + In-Season Blueprint<br>
+    Frames: Pfaff (healthy→fit→athletic) · Charlie Francis (high-low) · DGR / PRI · existing FGC client-programming influences<br>
+    The plan is the map. The body has final say. Tap any phase to expand.
+  </footer>
+
+</div>
+
+<script>
+  // Expand / collapse phases
+  document.querySelectorAll('.phase-head').forEach(head => {
+    head.addEventListener('click', () => {
+      const phase = head.closest('.phase');
+      phase.classList.toggle('open');
+    });
+  });
+
+  // Click timeline segment to expand corresponding phase
+  document.querySelectorAll('.timeline-bar .seg').forEach(seg => {
+    seg.addEventListener('click', () => {
+      const phaseNum = seg.dataset.phase;
+      const phase = document.querySelector(`.phase[data-phase="${phaseNum}"]`);
+      if (phase) {
+        // close all others
+        document.querySelectorAll('.phase').forEach(p => {
+          if (p !== phase) p.classList.remove('open');
+        });
+        phase.classList.add('open');
+        phase.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FGC Apps</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', system-ui, sans-serif; background: #f8fafc; color: #0f172a; min-height: 100vh; }
+    .container { max-width: 720px; margin: 0 auto; padding: 60px 24px 80px; }
+    .header { margin-bottom: 40px; }
+    h1 { font-size: 32px; font-weight: 700; margin-bottom: 6px; color: #0f172a; letter-spacing: -0.02em; }
+    .sub { color: #64748b; font-size: 15px; }
+    .apps { display: grid; gap: 12px; }
+    .app-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 22px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s ease;
+    }
+    .app-card:hover {
+      border-color: #2563eb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37,99,235,0.08);
+    }
+    .app-icon {
+      width: 44px;
+      height: 44px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .app-card.personal .app-icon { background: #fef3c7; }
+    .app-card.ops .app-icon { background: #dbeafe; }
+    .app-info { flex: 1; min-width: 0; }
+    .app-name { font-weight: 600; font-size: 16px; margin-bottom: 2px; color: #0f172a; }
+    .app-desc { color: #64748b; font-size: 13px; line-height: 1.4; }
+    .app-arrow { color: #94a3b8; font-size: 20px; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin: 32px 0 12px;
+    }
+    .section-title:first-of-type { margin-top: 0; }
+    .footer {
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>FGC Apps</h1>
+      <p class="sub">Feel Good Collective internal tools and personal projects</p>
+    </div>
+
+    <div class="section-title">Business</div>
+    <div class="apps">
+      <a href="/ads" class="app-card ops">
+        <div class="app-icon">📊</div>
+        <div class="app-info">
+          <div class="app-name">Ads Dashboard</div>
+          <div class="app-desc">Meta Ads performance, weekly metrics, recommendations</div>
+        </div>
+        <div class="app-arrow">→</div>
+      </a>
+    </div>
+
+    <div class="section-title">Personal</div>
+    <div class="apps">
+      <a href="/baseball" class="app-card personal">
+        <div class="app-icon">⚾</div>
+        <div class="app-info">
+          <div class="app-name">Return to Baseball</div>
+          <div class="app-desc">22-week framework: layoff to game-ready. Overview + per-phase trackers.</div>
+        </div>
+        <div class="app-arrow">→</div>
+      </a>
+      <a href="/baseball-phase-0" class="app-card personal">
+        <div class="app-icon">🔧</div>
+        <div class="app-info">
+          <div class="app-name">Phase 0 · Fix the Substrate</div>
+          <div class="app-desc">Active phase. Full session detail, daily tracker, weight log.</div>
+        </div>
+        <div class="app-arrow">→</div>
+      </a>
+    </div>
+
+    <div class="footer">
+      Built with Claude · Hosted on Vercel
+    </div>
+  </div>
+</body>
+</html>
